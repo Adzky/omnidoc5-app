@@ -1,64 +1,136 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, ChangeEvent, DragEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, CheckCircle, XCircle, Percent, ZoomIn } from 'lucide-react';
+import { Loader2, CheckCircle, XCircle, Percent, ZoomIn, UploadCloud, File as FileIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
 import { validateLegalTranslation, type ValidateLegalTranslationOutput } from '@/ai/flows/validate-legal-translation';
 import { Separator } from '@/components/ui/separator';
-
-const formSchema = z.object({
-  sourceText: z.string().min(10, 'Original document text is required.'),
-  translatedText: z.string().min(10, 'Text to be tested is required.'),
-});
 
 type ValidationResult = ValidateLegalTranslationOutput & {
     similarity: number;
 }
 
+const FileUploadArea = ({ 
+    title,
+    file, 
+    onFileSelect,
+    onClear,
+}: { 
+    title: string;
+    file: File | null;
+    onFileSelect: (file: File) => void;
+    onClear: () => void;
+}) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            onFileSelect(e.target.files[0]);
+        }
+    };
+
+    const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            onFileSelect(e.dataTransfer.files[0]);
+            e.dataTransfer.clearData();
+        }
+    };
+
+    const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
+    if (file) {
+        return (
+            <div className="p-4 border rounded-lg bg-muted/50 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <FileIcon className="w-5 h-5 text-primary" />
+                    <span className="text-sm font-medium">{file.name}</span>
+                </div>
+                <Button variant="ghost" size="icon" onClick={onClear} className="w-6 h-6">
+                    <XCircle className="w-4 h-4 text-muted-foreground" />
+                </Button>
+            </div>
+        );
+    }
+    
+    return (
+         <div 
+            className="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-primary hover:bg-muted/50 transition-colors"
+            onClick={() => inputRef.current?.click()}
+            onDrop={handleDrop}
+            onDragOver={handleDragOver}
+        >
+            <input type="file" ref={inputRef} onChange={handleFileChange} className="hidden" accept=".txt,.md,.pdf,.doc,.docx" />
+            <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                <UploadCloud className="w-8 h-8" />
+                <span className="font-semibold">{title}</span>
+                <p className="text-xs">Drag & drop or click to upload</p>
+            </div>
+        </div>
+    )
+}
+
 export default function AuthenticationPage() {
   const [isValidating, setIsValidating] = useState(false);
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
+  const [testFile, setTestFile] = useState<File | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      sourceText: 'PIHAK PERTAMA dan PIHAK KEDUA setuju untuk menjaga kerahasiaan semua informasi yang diterima selama periode perjanjian ini.',
-      translatedText: 'PIHAK PERTAMA & PIHAK KEDUA setuju utk menjaga kerahasiaan semua informasi yang diterima selama periode perjanjian.',
-    },
-  });
+  const readFileAsText = (file: File): Promise<string> => {
+      return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = (error) => reject(error);
+          reader.readAsText(file);
+      });
+  };
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function handleValidate() {
+    if (!sourceFile || !testFile) {
+        toast({
+            title: 'Files required',
+            description: 'Please upload both the original and the document to be tested.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
     setIsValidating(true);
     setValidationResult(null);
+    
     try {
-        // The flow is named `validateLegalTranslation` but we use it for general text validation.
+        const [sourceText, translatedText] = await Promise.all([
+            readFileAsText(sourceFile),
+            readFileAsText(testFile)
+        ]);
+
         const result = await validateLegalTranslation({
-            ...values,
+            sourceText,
+            translatedText,
             sourceLanguage: 'Indonesian', // Language inputs are required by the flow
             translatedLanguage: 'Indonesian'
         });
 
-        // Simulate similarity percentage based on isValid and reasoning length
         let similarity = 0;
         if (result.isValid) {
             similarity = 100;
         } else {
-            // Rough estimation: more reasoning means more differences
             const differenceFactor = result.reasoning.length / 20;
             similarity = Math.max(0, 99 - differenceFactor);
         }
         
         const finalResult: ValidationResult = {
             ...result,
-            // Override isValid based on the 80% threshold
             isValid: similarity >= 80,
             similarity: Math.round(similarity)
         };
@@ -69,7 +141,7 @@ export default function AuthenticationPage() {
       console.error(error);
       toast({
         title: 'Error during validation',
-        description: 'An unexpected error occurred. Please try again.',
+        description: 'An unexpected error occurred while reading files or validating. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -83,7 +155,7 @@ export default function AuthenticationPage() {
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Document Authentication</h2>
           <p className="text-muted-foreground">
-            Validate document integrity by comparing text content.
+            Validate document integrity by comparing file content.
           </p>
         </div>
       </div>
@@ -92,52 +164,28 @@ export default function AuthenticationPage() {
           <CardHeader>
             <CardTitle>Compare Documents</CardTitle>
             <CardDescription>
-              Enter the original text and the text to be tested to check for discrepancies.
+              Upload the original file and the file to be tested to check for discrepancies.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="sourceText"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Original Document</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Paste the original document text here..."
-                          className="min-h-[150px] font-mono text-xs"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
+                 <FileUploadArea 
+                    title="Original Document"
+                    file={sourceFile}
+                    onFileSelect={setSourceFile}
+                    onClear={() => setSourceFile(null)}
                 />
-                <FormField
-                  control={form.control}
-                  name="translatedText"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Document to be Tested</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Paste the text you want to validate here..."
-                          className="min-h-[150px] font-mono text-xs"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                 <FileUploadArea 
+                    title="Document to be Tested"
+                    file={testFile}
+                    onFileSelect={setTestFile}
+                    onClear={() => setTestFile(null)}
                 />
-                <Button className="w-full" type="submit" disabled={isValidating}>
-                  {isValidating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isValidating ? 'Validating...' : 'Validate'}
-                </Button>
-              </form>
-            </Form>
+            </div>
+            <Button className="w-full" onClick={handleValidate} disabled={isValidating || !sourceFile || !testFile}>
+              {isValidating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isValidating ? 'Validating...' : 'Validate'}
+            </Button>
           </CardContent>
         </Card>
         
@@ -150,10 +198,10 @@ export default function AuthenticationPage() {
                 ) : (
                   <XCircle className="w-6 h-6 text-destructive" />
                 )}
-                Document is {validationResult.isValid ? 'Authentic' : 'Fake'}
+                Document is {validationResult.isValid ? 'Authentic' : 'Potentially Altered'}
               </CardTitle>
               <CardDescription>
-                The document has been analyzed for integrity against the original text.
+                The document has been analyzed for integrity against the original file.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -172,7 +220,7 @@ export default function AuthenticationPage() {
                 <div>
                     <h3 className="font-semibold flex items-center gap-2 mb-2">
                         <ZoomIn className='w-5 h-5 text-muted-foreground' />
-                        AI Analysis
+                        AI Analysis of Differences
                     </h3>
                     <p className="text-sm text-muted-foreground p-4 bg-background rounded-md">
                         {validationResult.reasoning}
@@ -187,7 +235,7 @@ export default function AuthenticationPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-sm text-muted-foreground">
-                        Your validation results will appear here after you submit the documents for comparison.
+                        Your validation results will appear here after you upload and compare the documents.
                     </p>
                 </CardContent>
             </Card>
@@ -196,3 +244,5 @@ export default function AuthenticationPage() {
     </div>
   );
 }
+
+    
