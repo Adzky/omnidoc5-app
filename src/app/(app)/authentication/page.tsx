@@ -6,14 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, CheckCircle, XCircle, Percent, ZoomIn, UploadCloud, File as FileIcon } from 'lucide-react';
+import { Loader2, CheckCircle, XCircle, ZoomIn, UploadCloud, File as FileIcon, BadgeHelp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { validateLegalTranslation, type ValidateLegalTranslationOutput } from '@/ai/flows/validate-legal-translation';
 import { Separator } from '@/components/ui/separator';
-
-type ValidationResult = ValidateLegalTranslationOutput & {
-    similarity: number;
-}
 
 const FileUploadArea = ({ 
     title,
@@ -81,7 +77,7 @@ const FileUploadArea = ({
 
 export default function AuthenticationPage() {
   const [isValidating, setIsValidating] = useState(false);
-  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
+  const [validationResult, setValidationResult] = useState<ValidateLegalTranslationOutput | null>(null);
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [testFile, setTestFile] = useState<File | null>(null);
   const { toast } = useToast();
@@ -114,28 +110,15 @@ export default function AuthenticationPage() {
             readFileAsText(testFile)
         ]);
 
+        // The AI flow is smart enough to do a comparison even if languages are the same.
         const result = await validateLegalTranslation({
             sourceText,
             translatedText,
-            sourceLanguage: 'Indonesian', // Language inputs are required by the flow
+            sourceLanguage: 'Indonesian', // These are required by the flow but the core logic is language-agnostic comparison
             translatedLanguage: 'Indonesian'
         });
 
-        let similarity = 0;
-        if (result.isValid) {
-            similarity = 100;
-        } else {
-            const differenceFactor = result.reasoning.length / 20;
-            similarity = Math.max(0, 99 - differenceFactor);
-        }
-        
-        const finalResult: ValidationResult = {
-            ...result,
-            isValid: similarity >= 80,
-            similarity: Math.round(similarity)
-        };
-
-        setValidationResult(finalResult);
+        setValidationResult(result);
 
     } catch (error) {
       console.error(error);
@@ -155,7 +138,7 @@ export default function AuthenticationPage() {
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Document Authentication</h2>
           <p className="text-muted-foreground">
-            Validate document integrity by comparing file content.
+            Validate document integrity by comparing an original file against a test version.
           </p>
         </div>
       </div>
@@ -205,35 +188,26 @@ export default function AuthenticationPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-               <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                    <div className='flex items-center gap-2'>
-                        <Percent className='w-5 h-5 text-muted-foreground' />
-                        <span className="font-semibold">Similarity Score</span>
-                    </div>
-                    <span className={`text-2xl font-bold ${validationResult.isValid ? 'text-green-600' : 'text-destructive'}`}>
-                        {validationResult.similarity}%
-                    </span>
-                </div>
-
-                <Separator />
-
                 <div>
                     <h3 className="font-semibold flex items-center gap-2 mb-2">
                         <ZoomIn className='w-5 h-5 text-muted-foreground' />
-                        AI Analysis of Differences
+                        AI Analysis
                     </h3>
-                    <p className="text-sm text-muted-foreground p-4 bg-background rounded-md">
+                    <p className="text-sm text-muted-foreground p-4 bg-background rounded-md border">
                         {validationResult.reasoning}
                     </p>
                 </div>
             </CardContent>
           </Card>
         ) : (
-             <Card className="bg-secondary/50 flex flex-col items-center justify-center text-center">
-                <CardHeader>
+             <Card className="bg-secondary/50 flex flex-col items-center justify-center text-center p-6">
+                <div className="rounded-full bg-primary/10 p-3">
+                  <BadgeHelp className="w-8 h-8 text-primary" />
+                </div>
+                <CardHeader className='p-2 pb-0'>
                     <CardTitle>Awaiting Validation</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className='p-2 pt-1'>
                     <p className="text-sm text-muted-foreground">
                         Your validation results will appear here after you upload and compare the documents.
                     </p>
@@ -244,5 +218,3 @@ export default function AuthenticationPage() {
     </div>
   );
 }
-
-    
