@@ -33,9 +33,13 @@ const formSchema = z.object({
 });
 
 const templates = [
-  'Software Licensing Agreement',
-  'Partnership Agreement',
-  'Lease Agreement',
+  '양해각서 (Memorandum of Understanding)',
+  '합작 투자 계약서 (Joint Venture Agreement)',
+  '국제 물품 공급 계약서 (International Goods Supply Agreement)',
+  '기술 이전 계약서 (Technology Transfer Agreement)',
+  '컨소시엄 계약서 (Consortium Agreement)',
+  '소프트웨어 라이선스 계약 (Software Licensing Agreement)',
+  '파트너십 계약 (Partnership Agreement)',
 ];
 
 export function KoreanDraftForm() {
@@ -48,7 +52,7 @@ export function KoreanDraftForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       templateName: '',
-      contractDetails: 'The agreement is between LegalEase Korea and a client for providing legal tech services.',
+      contractDetails: '본 계약은 LegalEase Korea와 인도네시아 파트너 간의 기술 협력에 관한 것입니다. (This agreement is regarding technology cooperation between LegalEase Korea and an Indonesian partner.)',
     },
   });
 

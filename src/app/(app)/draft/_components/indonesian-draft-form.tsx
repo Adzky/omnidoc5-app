@@ -34,9 +34,13 @@ const formSchema = z.object({
 
 // Mock templates
 const templates = [
+  'Nota Kesepahaman (Memorandum of Understanding)',
+  'Perjanjian Joint Venture',
+  'Perjanjian Kerja Sama Pemerintah dengan Badan Usaha (KPBU)',
+  'Perjanjian Distribusi Internasional',
+  'Perjanjian Lisensi Teknologi',
   'Non-Disclosure Agreement',
   'Service Agreement',
-  'Employment Contract',
 ];
 
 export function IndonesianDraftForm() {
@@ -49,7 +53,7 @@ export function IndonesianDraftForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       templateName: '',
-      formData: '{\n  "partyA": "PT. LegalEase Indonesia",\n  "partyB": "Client Name",\n  "effectiveDate": "2024-01-01"\n}',
+      formData: '{\n  "pihakPertama": "Nama Instansi/Perusahaan Indonesia",\n  "pihakKedua": "Nama Instansi/Perusahaan Korea",\n  "tanggalEfektif": "2024-01-01",\n  "lingkupKerjaSama": "Menjelaskan secara singkat lingkup kerja sama..."\n}',
     },
   });
 
@@ -131,7 +135,7 @@ export function IndonesianDraftForm() {
                 <FormLabel>Form Data (JSON)</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder='e.g., { "partyA": "...", "partyB": "..." }'
+                    placeholder='e.g., { "pihakPertama": "...", "pihakKedua": "..." }'
                     className="min-h-[150px] font-code"
                     {...field}
                   />
