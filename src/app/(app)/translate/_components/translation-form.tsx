@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { translateLegalDocument } from '@/ai/flows/translate-legal-document';
 import { Loader2, ArrowRight } from 'lucide-react';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   documentText: z.string().min(1, 'Document text is required.'),
