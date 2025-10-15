@@ -55,7 +55,7 @@ export function KoreanDraftForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       templateName: '',
-      contractDetails: '본 계약은 LegalEase Korea와 인도네시아 파트너 간의 기술 협력에 관한 것입니다. (This agreement is regarding technology cooperation between LegalEase Korea and an Indonesian partner.)',
+      contractDetails: '갑 ( "Hanseo Tech" )과 을 ( "PT Inovasi Digital" )은 대한민국 서울에 본사를 둔 합작 투자 회사 설립에 관한 계약을 체결합니다. 본 계약의 목적은 동남아시아 시장을 위한 AI 기반 소프트웨어 솔루션을 공동으로 개발하고 상용화하는 것입니다.',
     },
   });
 
@@ -109,19 +109,35 @@ export function KoreanDraftForm() {
       const canvas = await html2canvas(content, {
         scale: 2,
         backgroundColor: null,
+        scrollY: -window.scrollY,
+        windowWidth: content.scrollWidth,
+        windowHeight: content.scrollHeight
       });
+      
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
-      const canvasWidth = canvas.width;
-      const canvasHeight = canvas.height;
-      const ratio = canvasWidth / canvasHeight;
-      const width = pdfWidth - 20; 
-      const height = width / ratio;
+      
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const ratio = imgWidth / imgHeight;
+      
+      const contentWidth = pdfWidth - 20; // with margin
+      const contentHeight = contentWidth / ratio;
+      
+      let heightLeft = contentHeight;
+      let position = 10; // top margin
 
-      let position = 10;
-      pdf.addImage(imgData, 'PNG', 10, position, width, height);
+      pdf.addImage(imgData, 'PNG', 10, position, contentWidth, contentHeight);
+      heightLeft -= (pdfHeight - 20);
+
+      while (heightLeft > 0) {
+        position = heightLeft - contentHeight + 10; // reset position
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 10, position, contentWidth, contentHeight);
+        heightLeft -= (pdfHeight - 20);
+      }
       
       pdf.save('contract-draft-korean.pdf');
 

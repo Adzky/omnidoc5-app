@@ -56,7 +56,7 @@ export function IndonesianDraftForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       templateName: '',
-      formData: '{\n  "pihakPertama": "LegalEase User",\n  "pihakKedua": "Nama Instansi/Perusahaan Korea",\n  "tanggalEfektif": "2024-01-01",\n  "lingkupKerjaSama": "Menjelaskan secara singkat lingkup kerja sama..."\n}',
+      formData: '{\n  "pihakPertama": {\n    "nama": "PT Inovasi Digital (Dummy)",\n    "alamat": "Jl. Jenderal Sudirman Kav. 52-53, Jakarta Selatan",\n    "jabatan": "Direktur Utama"\n  },\n  "pihakKedua": {\n    "nama": "Hanseo Tech (Dummy)",\n    "alamat": "123 Teheran-ro, Gangnam-gu, Seoul, Korea Selatan",\n    "jabatan": "CEO"\n  },\n  "tanggalEfektif": "2024-07-25",\n  "lingkupKerjaSama": "Pengembangan dan pemasaran bersama produk software AI untuk pasar Asia Tenggara."\n}',
     },
   });
 
@@ -109,22 +109,38 @@ export function IndonesianDraftForm() {
     try {
       const canvas = await html2canvas(content, {
         scale: 2,
-        backgroundColor: null, 
+        backgroundColor: null,
+        scrollY: -window.scrollY,
+        windowWidth: content.scrollWidth,
+        windowHeight: content.scrollHeight
       });
+      
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
-      const canvasWidth = canvas.width;
-      const canvasHeight = canvas.height;
-      const ratio = canvasWidth / canvasHeight;
-      const width = pdfWidth - 20;
-      const height = width / ratio;
-
-      let position = 10;
-      pdf.addImage(imgData, 'PNG', 10, position, width, height);
       
-      pdf.save('contract-draft.pdf');
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const ratio = imgWidth / imgHeight;
+      
+      const contentWidth = pdfWidth - 20; // with margin
+      const contentHeight = contentWidth / ratio;
+      
+      let heightLeft = contentHeight;
+      let position = 10; // top margin
+
+      pdf.addImage(imgData, 'PNG', 10, position, contentWidth, contentHeight);
+      heightLeft -= (pdfHeight - 20);
+
+      while (heightLeft > 0) {
+        position = heightLeft - contentHeight + 10; // reset position
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 10, position, contentWidth, contentHeight);
+        heightLeft -= (pdfHeight - 20);
+      }
+      
+      pdf.save('contract-draft-indonesian.pdf');
 
     } catch (error) {
       console.error('Error generating PDF:', error);
