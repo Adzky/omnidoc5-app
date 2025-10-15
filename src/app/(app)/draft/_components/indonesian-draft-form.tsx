@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import {
   Form,
   FormControl,
@@ -24,7 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateIndonesianContractDraft } from '@/ai/flows/generate-indonesian-contract-draft';
 import { translateLegalDocument } from '@/ai/flows/translate-legal-document';
-import { Loader2, Languages } from 'lucide-react';
+import { Loader2, Languages, FileDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
@@ -48,12 +50,13 @@ export function IndonesianDraftForm() {
   const [isTranslationLoading, setIsTranslationLoading] = useState(false);
   const [draft, setDraft] = useState('');
   const [translatedDraft, setTranslatedDraft] = useState('');
+  const draftContentRef = useRef<HTMLPreElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       templateName: '',
-      formData: '{\n  "pihakPertama": "Nama Instansi/Perusahaan Indonesia",\n  "pihakKedua": "Nama Instansi/Perusahaan Korea",\n  "tanggalEfektif": "2024-01-01",\n  "lingkupKerjaSama": "Menjelaskan secara singkat lingkup kerja sama..."\n}',
+      formData: '{\n  "pihakPertama": "LegalEase User",\n  "pihakKedua": "Nama Instansi/Perusahaan Korea",\n  "tanggalEfektif": "2024-01-01",\n  "lingkupKerjaSama": "Menjelaskan secara singkat lingkup kerja sama..."\n}',
     },
   });
 
@@ -98,6 +101,41 @@ export function IndonesianDraftForm() {
       setIsTranslationLoading(false);
     }
   }
+
+  const handleDownloadPdf = async () => {
+    const content = draftContentRef.current;
+    if (!content) return;
+
+    try {
+      const canvas = await html2canvas(content, {
+        scale: 2,
+        backgroundColor: null, 
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const ratio = canvasWidth / canvasHeight;
+      const width = pdfWidth - 20;
+      const height = width / ratio;
+
+      let position = 10;
+      pdf.addImage(imgData, 'PNG', 10, position, width, height);
+      
+      pdf.save('contract-draft.pdf');
+
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: 'Error generating PDF',
+        description: 'Could not download the draft as a PDF. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
 
   return (
     <div className="space-y-6">
@@ -158,18 +196,24 @@ export function IndonesianDraftForm() {
                 <CardTitle>Generated Draft (Indonesian)</CardTitle>
                 <CardDescription>Review the AI-generated contract draft below.</CardDescription>
               </div>
-              <Button onClick={handleTranslate} disabled={isTranslationLoading} variant="outline">
-                {isTranslationLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Languages className="mr-2 h-4 w-4" />
-                )}
-                Translate to Korean
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button onClick={handleTranslate} disabled={isTranslationLoading} variant="outline">
+                  {isTranslationLoading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Languages className="mr-2 h-4 w-4" />
+                  )}
+                  Translate to Korean
+                </Button>
+                <Button onClick={handleDownloadPdf} variant="outline">
+                  <FileDown className="mr-2 h-4 w-4" />
+                  Download PDF
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
-            <pre className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{draft}</pre>
+            <pre ref={draftContentRef} className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{draft}</pre>
           </CardContent>
         </Card>
       )}
