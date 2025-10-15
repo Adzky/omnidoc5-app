@@ -9,6 +9,7 @@ import {
   Settings,
   LayoutDashboard,
   FolderKanban,
+  ShieldCheck,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -24,7 +25,7 @@ import { Button } from '@/components/ui/button';
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/draft', icon: FileText, label: 'Draft Generation' },
-  { href: '/translate', icon: Languages, label: 'Translate & Validate' },
+  { href: '/authentication', icon: ShieldCheck, label: 'Authentication' },
   { href: '/reasoning', icon: BrainCircuit, label: 'Reasoning Assistant' },
   { href: '/documents', icon: FolderKanban, label: 'Documents' },
 ];
