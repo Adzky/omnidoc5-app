@@ -17,7 +17,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { generateKoreanContractDraft } from '@/ai/flows/generate-korean-draft';
+import { generateKoreanContractDraft } from '@/ai/flows/generate-korean-contract-draft';
 import { translateLegalDocument } from '@/ai/flows/translate-legal-document';
 import { Loader2, Languages, FileDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
