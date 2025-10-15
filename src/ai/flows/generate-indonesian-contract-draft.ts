@@ -39,36 +39,72 @@ export async function generateIndonesianContractDraft(
   return generateIndonesianContractDraftFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'generateIndonesianContractDraftPrompt',
-  input: {
-    schema: GenerateIndonesianContractDraftInputSchema,
-  },
-  output: {
-    schema: GenerateIndonesianContractDraftOutputSchema,
-  },
-  prompt: `Anda adalah seorang ahli dalam penyusunan kontrak hukum di Indonesia.
+const getIndonesianPrompt = (templateName: string) => {
+    let specificInstructions = '';
 
-Tugas Anda adalah membuat draf kontrak dalam Bahasa Indonesia berdasarkan templat dan data yang diberikan.
-
-PENTING: Hasilnya HARUS diformat sebagai dokumen hukum formal dalam format Markdown, bukan JSON atau format lain.
-
-Gunakan struktur berikut:
+    // Switch case to add specific format instructions based on the template name
+    switch (templateName) {
+        case 'Nota Kesepahaman (Memorandum of Understanding)':
+            specificInstructions = `
+Struktur untuk Nota Kesepahaman (MoU):
+1.  **Judul**: NOTA KESEPAHAMAN
+2.  **Informasi Para Pihak**: Detail lengkap tentang pihak-pihak yang terlibat.
+3.  **Latar Belakang (Recitals/Premis)**: Alasan dan tujuan dibuatnya MoU.
+4.  **Pasal-Pasal Penting**:
+    - **Pasal 1: Maksud dan Tujuan**: Jelaskan secara singkat apa yang ingin dicapai.
+    - **Pasal 2: Ruang Lingkup**: Uraikan batasan kerja sama.
+    - **Pasal 3: Jangka Waktu**: Tentukan periode validitas MoU.
+    - **Pasal 4: Kerahasiaan**: Klausul tentang menjaga kerahasiaan informasi.
+    - **Pasal 5: Penyelesaian Perselisihan**: Metode penyelesaian jika terjadi sengketa.
+5.  **Penutup**: Pernyataan penutup standar.
+6.  **Tanda Tangan**: Kolom tanda tangan untuk semua pihak.
+`;
+            break;
+        case 'Perjanjian Joint Venture':
+            specificInstructions = `
+Struktur untuk Perjanjian Joint Venture (PJV):
+1.  **Judul**: PERJANJIAN JOINT VENTURE
+2.  **Para Pihak**: Identifikasi jelas para pihak yang membentuk perusahaan patungan.
+3.  **Premis**: Latar belakang pendirian perusahaan patungan.
+4.  **Pasal-Pasal Kunci**:
+    - **Pasal 1: Definisi**: Daftar definisi istilah-istilah penting.
+    - **Pasal 2: Pendirian Perusahaan Patungan**: Nama, domisili, dan tujuan perusahaan baru.
+    - **Pasal 3: Modal dan Saham**: Rincian kontribusi modal dan kepemilikan saham.
+    - **Pasal 4: Manajemen dan Direksi**: Struktur manajemen, hak dan kewajiban direksi.
+    - **Pasal 5: Rapat Umum Pemegang Saham (RUPS)**: Ketentuan mengenai RUPS.
+    - **Pasal 6: Transfer Saham**: Aturan mengenai pengalihan saham.
+    - **Pasal 7: Penyelesaian Sengketa dan Hukum yang Berlaku**.
+5.  **Penutup dan Tanda Tangan**.
+`;
+            break;
+        default:
+            specificInstructions = `
+Gunakan struktur dokumen hukum formal umum di Indonesia:
 1.  **Judul Kontrak**: Cetak tebal dan di tengah.
 2.  **Nomor Kontrak** (jika ada).
-3.  **Para Pihak**: Identifikasi jelas "PIHAK PERTAMA" dan "PIHAK KEDUA" dengan detail lengkap (nama, alamat, jabatan, dll.).
-4.  **Latar Belakang (Premis)**: Jelaskan konteks perjanjian.
-5.  **Isi Perjanjian (Pasal-Pasal)**:
-    - Gunakan format "Pasal 1", "Pasal 2", dst.
-    - Setiap pasal HARUS memiliki judul yang dicetak tebal. Contoh: "**Pasal 1: Lingkup Pekerjaan**".
-    - Isi setiap pasal diuraikan dalam poin-poin atau paragraf.
-6.  **Penutup**: Kalimat penutup standar untuk perjanjian hukum.
-7.  **Tanda Tangan**: Sediakan tempat untuk tanda tangan Para Pihak.
+3.  **Para Pihak**: Identifikasi "PIHAK PERTAMA" dan "PIHAK KEDUA" secara rinci.
+4.  **Latar Belakang (Premis)**.
+5.  **Isi Perjanjian (Pasal-Pasal)** dengan judul yang jelas.
+6.  **Penutup** dan **Area Tanda Tangan**.
+`;
+            break;
+    }
 
-Templat yang Digunakan: {{{templateName}}}
-Data untuk Kontrak: {{{formData}}}
-`,
-});
+
+  return `Anda adalah seorang ahli hukum yang berspesialisasi dalam penyusunan kontrak di Indonesia.
+Tugas Anda adalah membuat draf kontrak dalam Bahasa Indonesia berdasarkan templat yang dipilih dan data JSON yang diberikan.
+
+PENTING: Hasil akhir HARUS berupa dokumen hukum yang diformat secara profesional dalam format Markdown.
+
+Gunakan data berikut:
+Data JSON: {{{formData}}}
+
+Sekarang, buat draf kontrak untuk templat: "${templateName}".
+Gunakan instruksi format spesifik di bawah ini:
+${specificInstructions}
+`;
+};
+
 
 const generateIndonesianContractDraftFlow = ai.defineFlow(
   {
@@ -76,8 +112,17 @@ const generateIndonesianContractDraftFlow = ai.defineFlow(
     inputSchema: GenerateIndonesianContractDraftInputSchema,
     outputSchema: GenerateIndonesianContractDraftOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const promptText = getIndonesianPrompt(input.templateName);
+
+    const draftPrompt = ai.definePrompt({
+        name: `generateIndonesianContractDraftPrompt_${input.templateName.replace(/[^a-zA-Z0-9]/g, '')}`,
+        input: { schema: GenerateIndonesianContractDraftInputSchema },
+        output: { schema: GenerateIndonesianContractDraftOutputSchema },
+        prompt: promptText,
+    });
+    
+    const {output} = await draftPrompt(input);
     return output!;
   }
 );
