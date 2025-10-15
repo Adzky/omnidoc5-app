@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowUpRight, FileText, Languages, BrainCircuit, FileJson2 } from 'lucide-react';
+import { ArrowUpRight, FileText, Languages, BrainCircuit, FolderKanban } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const featureCards = [
@@ -30,10 +30,10 @@ const featureCards = [
     icon: <BrainCircuit className="w-6 h-6 text-muted-foreground" />,
   },
   {
-    title: 'Template Management',
-    description: 'Create and manage contract templates.',
-    href: '/templates',
-    icon: <FileJson2 className="w-6 h-6 text-muted-foreground" />,
+    title: 'Documents',
+    description: 'Manage your contract drafts & templates.',
+    href: '/documents',
+    icon: <FolderKanban className="w-6 h-6 text-muted-foreground" />,
   },
 ];
 

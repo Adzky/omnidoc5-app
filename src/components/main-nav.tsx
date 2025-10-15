@@ -10,7 +10,7 @@ import {
   Fingerprint,
   Settings,
   LayoutDashboard,
-  FileJson2
+  FolderKanban,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -28,7 +28,7 @@ const navItems = [
   { href: '/draft', icon: FileText, label: 'Draft Generation' },
   { href: '/translate', icon: Languages, label: 'Translation' },
   { href: '/reasoning', icon: BrainCircuit, label: 'Reasoning Assistant' },
-  { href: '/templates', icon: FileJson2, label: 'Templates' },
+  { href: '/documents', icon: FolderKanban, label: 'Documents' },
   { href: '/authentication', icon: Fingerprint, label: 'Authentication' },
   { href: '/audit-trail', icon: FileClock, label: 'Audit Trail' },
 ];
