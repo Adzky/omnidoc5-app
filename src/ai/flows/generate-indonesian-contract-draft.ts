@@ -20,7 +20,7 @@ export type GenerateIndonesianContractDraftInput = z.infer<
 const GenerateIndonesianContractDraftOutputSchema = z.object({
   contractDraft: z
     .string()
-    .describe('The generated contract draft in Indonesian.'),
+    .describe('The generated contract draft in Indonesian, formatted in markdown.'),
 });
 export type GenerateIndonesianContractDraftOutput = z.infer<
   typeof GenerateIndonesianContractDraftOutputSchema
@@ -36,23 +36,14 @@ const prompt = ai.definePrompt({
     name: `generateIndonesianContractDraftPrompt`,
     input: { schema: GenerateIndonesianContractDraftInputSchema },
     output: { schema: GenerateIndonesianContractDraftOutputSchema },
-    prompt: `Anda adalah seorang ahli hukum yang berspesialisasi dalam penyusunan kontrak di Indonesia.
-Tugas Anda adalah membuat draf kontrak dalam Bahasa Indonesia berdasarkan deskripsi yang diberikan.
+    prompt: `You are a legal expert specializing in Indonesian contract drafting.
+Your task is to create a professional contract draft in Bahasa Indonesia, formatted in Markdown, based on the provided details.
+Analyze the user's request to determine the contract type (e.g., MOU, Partnership Agreement, NDA) and apply the appropriate formal structure.
 
-PENTING: Hasil akhir HARUS berupa dokumen hukum yang diformat secara profesional dalam format Markdown. Analisis permintaan pengguna untuk menentukan jenis kontrak (misalnya, Nota Kesepahaman, Perjanjian Kerjasama, NDA) dan terapkan struktur yang sesuai.
-
-Gunakan struktur dokumen hukum formal umum di Indonesia:
-1.  **Judul Kontrak**: Cetak tebal dan di tengah.
-2.  **Nomor Kontrak** (jika ada).
-3.  **Para Pihak**: Identifikasi "PIHAK PERTAMA" dan "PIHAK KEDUA" secara rinci.
-4.  **Latar Belakang (Premis)**.
-5.  **Isi Perjanjian (Pasal-Pasal)** dengan judul yang jelas.
-6.  **Penutup** dan **Area Tanda Tangan**.
-
-Deskripsi Kontrak:
+Contract Details:
 {{{contractDetails}}}
 
-Sekarang, buat draf kontrak berdasarkan deskripsi di atas.`,
+Generate the draft now.`,
 });
 
 
