@@ -23,7 +23,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateIndonesianContractDraft } from '@/ai/flows/generate-indonesian-contract-draft';
-import { Loader2 } from 'lucide-react';
+import { translateLegalDocument } from '@/ai/flows/translate-legal-document';
+import { Loader2, Languages } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
@@ -39,8 +40,10 @@ const templates = [
 ];
 
 export function IndonesianDraftForm() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isDraftLoading, setIsDraftLoading] = useState(false);
+  const [isTranslationLoading, setIsTranslationLoading] = useState(false);
   const [draft, setDraft] = useState('');
+  const [translatedDraft, setTranslatedDraft] = useState('');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,8 +54,9 @@ export function IndonesianDraftForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsLoading(true);
+    setIsDraftLoading(true);
     setDraft('');
+    setTranslatedDraft('');
     try {
       const result = await generateIndonesianContractDraft(values);
       setDraft(result.contractDraft);
@@ -64,7 +68,30 @@ export function IndonesianDraftForm() {
         variant: 'destructive',
       });
     } finally {
-      setIsLoading(false);
+      setIsDraftLoading(false);
+    }
+  }
+
+  async function handleTranslate() {
+    if (!draft) return;
+    setIsTranslationLoading(true);
+    setTranslatedDraft('');
+    try {
+      const result = await translateLegalDocument({
+        documentText: draft,
+        sourceLanguage: 'Indonesian',
+        targetLanguage: 'Korean',
+      });
+      setTranslatedDraft(result.translatedText);
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: 'Error translating draft',
+        description: 'An unexpected error occurred. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsTranslationLoading(false);
     }
   }
 
@@ -113,8 +140,8 @@ export function IndonesianDraftForm() {
               </FormItem>
             )}
           />
-          <Button type="submit" disabled={isLoading}>
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          <Button type="submit" disabled={isDraftLoading}>
+            {isDraftLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Generate Draft
           </Button>
         </form>
@@ -122,11 +149,34 @@ export function IndonesianDraftForm() {
       {draft && (
         <Card className="mt-6 bg-secondary/50">
           <CardHeader>
-            <CardTitle>Generated Draft</CardTitle>
-            <CardDescription>Review the AI-generated contract draft below.</CardDescription>
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle>Generated Draft (Indonesian)</CardTitle>
+                <CardDescription>Review the AI-generated contract draft below.</CardDescription>
+              </div>
+              <Button onClick={handleTranslate} disabled={isTranslationLoading} variant="outline">
+                {isTranslationLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Languages className="mr-2 h-4 w-4" />
+                )}
+                Translate to Korean
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <pre className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{draft}</pre>
+          </CardContent>
+        </Card>
+      )}
+      {translatedDraft && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Translated Draft (Korean)</CardTitle>
+            <CardDescription>This is the translation of the above Indonesian draft.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <pre className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{translatedDraft}</pre>
           </CardContent>
         </Card>
       )}
