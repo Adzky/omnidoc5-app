@@ -37,12 +37,12 @@ Tugas Anda adalah menerjemahkan dokumen hukum berikut dari {{{sourceLanguage}}} 
 PENTING:
 1.  **Akurasi Kontekstual**: Jangan hanya menerjemahkan secara harfiah. Pastikan setiap istilah hukum diterjemahkan ke padanan yang paling tepat dalam yurisdiksi {{{targetLanguage}}}.
 2.  **Mempertahankan Maksud Hukum**: Maksud dan konsekuensi hukum dari setiap klausul harus tetap sama setelah diterjemahkan.
-3.  **Format Profesional**: Hasil terjemahan harus diformat sebagai dokumen hukum yang bersih dan profesional dalam format Markdown.
+3.  **Adaptasi Format Profesional**: Hasil terjemahan harus diformat sebagai dokumen hukum yang bersih dan profesional dalam format Markdown, **mengikuti standar dan struktur format hukum yang umum digunakan di negara {{{targetLanguage}}}**. Jika {{{targetLanguage}}} adalah Korea, gunakan format kontrak Korea (Judul, Pihak, Pasal-pasal). Jika {{{targetLanguage}}} adalah Indonesia, gunakan format kontrak Indonesia (Judul, Para Pihak, Latar Belakang, Pasal-pasal).
 
 Dokumen Asli ({{{sourceLanguage}}}):
 {{{documentText}}}
 
-Terjemahkan dokumen di atas dengan presisi hukum tertinggi.`,
+Terjemahkan dan format ulang dokumen di atas dengan presisi hukum tertinggi sesuai standar negara {{{targetLanguage}}}.`,
 });
 
 const translateLegalDocumentFlow = ai.defineFlow(
