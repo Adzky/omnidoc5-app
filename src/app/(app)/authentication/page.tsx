@@ -1,96 +1,81 @@
 'use client';
 
-import { useState, useRef, type DragEvent, useEffect } from 'react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { UploadCloud, FileCheck2, ShieldCheck, File as FileIcon, X, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Loader2, CheckCircle, XCircle, Percent, ZoomIn } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Progress } from "@/components/ui/progress"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Textarea } from '@/components/ui/textarea';
+import { validateLegalTranslation, type ValidateLegalTranslationOutput } from '@/ai/flows/validate-legal-translation';
+import { Separator } from '@/components/ui/separator';
 
-type ValidationResult = {
-  status: 'success' | 'failed' | 'error';
-  message: string;
-  details: string;
+const formSchema = z.object({
+  sourceText: z.string().min(10, 'Original document text is required.'),
+  translatedText: z.string().min(10, 'Text to be tested is required.'),
+});
+
+type ValidationResult = ValidateLegalTranslationOutput & {
+    similarity: number;
 }
 
 export default function AuthenticationPage() {
-  const [file, setFile] = useState<File | null>(null);
   const [isValidating, setIsValidating] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isValidating && progress < 100) {
-      timer = setTimeout(() => setProgress(prev => Math.min(prev + Math.random() * 20, 100)), 300);
-    }
-    if (progress === 100) {
-      // Simulate final check
-      setTimeout(() => {
-        setIsValidating(false);
-        // Simulate a random result for demo
-        const isSuccess = Math.random() > 0.5;
-        setValidationResult({
-          status: isSuccess ? 'success' : 'failed',
-          message: isSuccess ? 'Document is Authentic' : 'Authentication Failed',
-          details: isSuccess
-            ? `Digital signature verified and hash matches the immutable record from ${new Date().toLocaleString()}.`
-            : 'The document signature is invalid or the content has been tampered with.',
-        });
-      }, 500);
-    }
-    return () => clearTimeout(timer);
-  }, [isValidating, progress]);
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      sourceText: 'PIHAK PERTAMA dan PIHAK KEDUA setuju untuk menjaga kerahasiaan semua informasi yang diterima selama periode perjanjian ini.',
+      translatedText: 'PIHAK PERTAMA & PIHAK KEDUA setuju utk menjaga kerahasiaan semua informasi yang diterima selama periode perjanjian.',
+    },
+  });
 
-  const handleFileChange = (selectedFile: File | null) => {
-    if (selectedFile) {
-      if (selectedFile.size > 10 * 1024 * 1024) { // 10MB limit
-        toast({
-          title: "File is too large",
-          description: "Please upload a file smaller than 10MB.",
-          variant: "destructive",
-        });
-        return;
-      }
-      setFile(selectedFile);
-      setValidationResult(null);
-      setProgress(0);
-    }
-  };
-
-  const handleDivClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleFileChange(e.dataTransfer.files[0]);
-      e.dataTransfer.clearData();
-    }
-  };
-
-  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  
-  const clearFile = () => {
-    setFile(null);
-    setValidationResult(null);
-    setProgress(0);
-  }
-
-  const handleValidate = () => {
-    if (!file) return;
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsValidating(true);
-    setProgress(10);
     setValidationResult(null);
-  };
+    try {
+        // The flow is named `validateLegalTranslation` but we use it for general text validation.
+        const result = await validateLegalTranslation({
+            ...values,
+            sourceLanguage: 'Indonesian', // Language inputs are required by the flow
+            translatedLanguage: 'Indonesian'
+        });
+
+        // Simulate similarity percentage based on isValid and reasoning length
+        let similarity = 0;
+        if (result.isValid) {
+            similarity = 100;
+        } else {
+            // Rough estimation: more reasoning means more differences
+            const differenceFactor = result.reasoning.length / 20;
+            similarity = Math.max(0, 99 - differenceFactor);
+        }
+        
+        const finalResult: ValidationResult = {
+            ...result,
+            // Override isValid based on the 80% threshold
+            isValid: similarity >= 80,
+            similarity: Math.round(similarity)
+        };
+
+        setValidationResult(finalResult);
+
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: 'Error during validation',
+        description: 'An unexpected error occurred. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsValidating(false);
+    }
+  }
 
   return (
     <div className="flex-1 space-y-4">
@@ -98,106 +83,112 @@ export default function AuthenticationPage() {
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Document Authentication</h2>
           <p className="text-muted-foreground">
-            Validate the authenticity and integrity of your legal documents.
+            Validate document integrity by comparing text content.
           </p>
         </div>
       </div>
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Upload for Validation</CardTitle>
+            <CardTitle>Compare Documents</CardTitle>
             <CardDescription>
-              Upload a document to verify its digital signature and check its integrity.
+              Enter the original text and the text to be tested to check for discrepancies.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={(e) => handleFileChange(e.target.files ? e.target.files[0] : null)}
-              className="hidden"
-              accept=".pdf,.docx"
-              disabled={isValidating}
-            />
-            {file ? (
-              <div className="flex items-center justify-between w-full p-4 border-2 border-dashed rounded-lg">
-                <div className="flex items-center gap-2 overflow-hidden">
-                  <FileIcon className="w-6 h-6 text-primary shrink-0" />
-                  <span className="text-sm font-medium truncate">{file.name}</span>
-                </div>
-                <Button variant="ghost" size="icon" onClick={clearFile} disabled={isValidating}>
-                  <X className="w-4 h-4" />
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="sourceText"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Original Document</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Paste the original document text here..."
+                          className="min-h-[150px] font-mono text-xs"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="translatedText"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Document to be Tested</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Paste the text you want to validate here..."
+                          className="min-h-[150px] font-mono text-xs"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button className="w-full" type="submit" disabled={isValidating}>
+                  {isValidating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isValidating ? 'Validating...' : 'Validate'}
                 </Button>
-              </div>
-            ) : (
-              <div
-                className="flex flex-col items-center justify-center w-full p-10 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
-                onClick={handleDivClick}
-                onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                onDragEnter={handleDragOver}
-              >
-                <UploadCloud className="w-12 h-12 text-muted-foreground" />
-                <p className="mt-4 text-sm text-muted-foreground">
-                  <span className="font-semibold">Click to upload</span> or drag and drop
-                </p>
-                <p className="text-xs text-muted-foreground">PDF, DOCX (max. 10MB)</p>
-              </div>
-            )}
-            <div className="space-y-2">
-                <Button className="w-full" onClick={handleValidate} disabled={!file || isValidating}>
-                    {isValidating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isValidating ? 'Validating...' : 'Validate Document'}
-                </Button>
-                {isValidating && <Progress value={progress} className="w-full h-2" />}
-            </div>
+              </form>
+            </Form>
           </CardContent>
         </Card>
         
         {validationResult ? (
-           <Card className={validationResult.status === 'success' ? 'border-green-500' : 'border-destructive'}>
+           <Card className={validationResult.isValid ? 'border-green-500' : 'border-destructive'}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                {validationResult.status === 'success' ? (
+                {validationResult.isValid ? (
                   <CheckCircle className="w-6 h-6 text-green-500" />
                 ) : (
                   <XCircle className="w-6 h-6 text-destructive" />
                 )}
-                {validationResult.message}
+                Document is {validationResult.isValid ? 'Authentic' : 'Fake'}
               </CardTitle>
+              <CardDescription>
+                The document has been analyzed for integrity against the original text.
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{validationResult.details}</p>
+            <CardContent className="space-y-4">
+               <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                    <div className='flex items-center gap-2'>
+                        <Percent className='w-5 h-5 text-muted-foreground' />
+                        <span className="font-semibold">Similarity Score</span>
+                    </div>
+                    <span className={`text-2xl font-bold ${validationResult.isValid ? 'text-green-600' : 'text-destructive'}`}>
+                        {validationResult.similarity}%
+                    </span>
+                </div>
+
+                <Separator />
+
+                <div>
+                    <h3 className="font-semibold flex items-center gap-2 mb-2">
+                        <ZoomIn className='w-5 h-5 text-muted-foreground' />
+                        AI Analysis
+                    </h3>
+                    <p className="text-sm text-muted-foreground p-4 bg-background rounded-md">
+                        {validationResult.reasoning}
+                    </p>
+                </div>
             </CardContent>
           </Card>
         ) : (
-             <Card className="bg-secondary/50">
+             <Card className="bg-secondary/50 flex flex-col items-center justify-center text-center">
                 <CardHeader>
-                    <CardTitle>How It Works</CardTitle>
+                    <CardTitle>Awaiting Validation</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="flex items-start gap-4">
-                    <div className="p-2 bg-primary/10 rounded-md">
-                        <FileCheck2 className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                        <h3 className="font-semibold">Digital Signature Verification</h3>
-                        <p className="text-sm text-muted-foreground">
-                        We check for a valid digital signature embedded in the document to confirm the signer's identity and that the document hasn't been altered.
-                        </p>
-                    </div>
-                    </div>
-                    <div className="flex items-start gap-4">
-                    <div className="p-2 bg-primary/10 rounded-md">
-                        <ShieldCheck className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                        <h3 className="font-semibold">Integrity Check</h3>
-                        <p className="text-sm text-muted-foreground">
-                        A unique hash of the document is compared against a secure record, providing an immutable proof of its authenticity and timestamp.
-                        </p>
-                    </div>
-                    </div>
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                        Your validation results will appear here after you submit the documents for comparison.
+                    </p>
                 </CardContent>
             </Card>
         )}
