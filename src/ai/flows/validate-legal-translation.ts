@@ -55,7 +55,7 @@ const validateLegalTranslationFlow = ai.defineFlow(
     outputSchema: ValidateLegalTranslationOutputSchema,
   },
   async input => {
-    const {output}_ = await prompt(input);
+    const {output} = await prompt(input);
     return output!;
   }
 );
