@@ -15,39 +15,26 @@ function markdownToHtml(markdown: string) {
   html = html.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold mt-6 mb-3">$1</h2>');
   html = html.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-bold mt-8 mb-4">$1</h1>');
 
-  // Unordered lists (e.g., * item or - item)
-  html = html.replace(/^\s*[-*] (.*$)/gim, '<li>$1</li>');
-  // Wrap consecutive list items in <ul>
-  html = html.replace(/(<li>.*<\/li>)/gs, '<ul class="ml-5 list-disc space-y-1 my-2">$1</ul>');
-  // Clean up multiple ul tags
+  // Process lists carefully
+  // Unordered lists
+  html = html.replace(/^\s*([*-]) (.*$)/gim, '<ul><li>$2</li></ul>');
+  // Ordered lists
+  html = html.replace(/^\s*(\d+\.) (.*$)/gim, '<ol><li>$2</li></ol>');
+  
+  // Consolidate consecutive list items
   html = html.replace(/<\/ul>\s*<ul>/g, '');
-
-
-  // Ordered lists (e.g., 1. item)
-  html = html.replace(/^\s*\d+\.\s(.*$)/gim, '<li>$1</li>');
-  // Wrap consecutive list items in <ol>
-  html = html.replace(/(<li>.*<\/li>)/gs, (match, group) => {
-    // A bit of a hack to differentiate, assuming OLs are less common than ULs
-    // and won't be mixed in the same block. This could be improved.
-    if (match.includes('<ul class="ml-5 list-disc space-y-1 my-2">')) {
-      return match;
-    }
-    return `<ol class="ml-5 list-decimal space-y-1 my-2">${group}</ol>`;
-  });
-  // Clean up multiple ol tags
   html = html.replace(/<\/ol>\s*<ol>/g, '');
-  
 
-  // Paragraphs: split by double line breaks
-  html = html.split(/\n\n+/).map(p => {
-    // Avoid wrapping lists, headers or existing html tags in <p>
-    if (p.trim().match(/^(<h[1-3]|<ul|<ol|<li>)/)) {
-      return p;
-    }
-    // For remaining blocks, wrap in <p> and then handle single line breaks
-    return p ? `<p class="leading-relaxed">${p.replace(/\n/g, '<br />')}</p>` : '';
+  // Paragraphs and line breaks
+  html = html.split('\n\n').map(paragraph => {
+      // If the paragraph is already part of a list or is a header, leave it alone.
+      if (paragraph.trim().startsWith('<ul') || paragraph.trim().startsWith('<ol') || paragraph.trim().match(/^<h[1-3]>/)) {
+          return paragraph;
+      }
+      // Otherwise, wrap in <p> tags and replace single newlines with <br>
+      return `<p>${paragraph.replace(/\n/g, '<br />')}</p>`;
   }).join('');
-  
+
   // Inline elements after block processing
 
   // Bold (e.g., **text**)
@@ -56,9 +43,12 @@ function markdownToHtml(markdown: string) {
   // Italic (e.g., *text*) - less common in legal docs, but good to have
   html = html.replace(/(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
 
-
-  // Cleanup any stray <br>s at the start of a paragraph
-  html = html.replace(/<p><br \/>/g, '<p>');
+  // Clean up <p> tags around lists
+  html = html.replace(/<p><(ul|ol)>/g, '<$1>');
+  html = html.replace(/<\/(ul|ol)><\/p>/g, '</$1>');
+  
+  // Clean up extra <br>s inside lists
+  html = html.replace(/<li><br \/>/g, '<li>');
 
   return html;
 }
