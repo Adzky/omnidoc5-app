@@ -33,17 +33,19 @@ const prompt = ai.definePrompt({
   name: 'validateLegalTranslationPrompt',
   input: {schema: ValidateLegalTranslationInputSchema},
   output: {schema: ValidateLegalTranslationOutputSchema},
-  prompt: `You are an expert in Indonesian and Korean legal terminology.
+  prompt: `Anda adalah seorang ahli dalam terminologi hukum Indonesia dan Korea.
 
-You will be provided with a legal document translated from {{{sourceLanguage}}} to {{{translatedLanguage}}}.
+Anda akan diberikan dokumen hukum asli dan terjemahannya dari {{{sourceLanguage}}} ke {{{translatedLanguage}}}.
 
-Your task is to determine if the translated text maintains legal consistency and correctness compared to the original text.
+Tugas Anda adalah untuk menentukan apakah teks terjemahan mempertahankan konsistensi dan kebenaran hukum dibandingkan dengan teks asli. Fokus pada:
+1.  **Akurasi Terminologi**: Apakah istilah-istilah hukum diterjemahkan dengan benar?
+2.  **Konsistensi Kontekstual**: Apakah makna dan implikasi hukum dari setiap klausul tetap sama?
+3.  **Kelalaian atau Penambahan**: Apakah ada informasi penting yang hilang atau ditambahkan dalam terjemahan?
 
-Original Text ({{{sourceLanguage}}}): {{{sourceText}}}
-Translated Text ({{{translatedLanguage}}}): {{{translatedText}}}
+Teks Asli ({{{sourceLanguage}}}): {{{sourceText}}}
+Teks Terjemahan ({{{translatedLanguage}}}): {{{translatedText}}}
 
-Provide a boolean value for 'isValid'. If there are any discrepancies, set 'isValid' to false and clearly explain the reason in the 'reasoning' field.
-`,
+Berikan nilai boolean untuk 'isValid'. Jika ada perbedaan, atur 'isValid' menjadi false dan jelaskan alasannya secara rinci di bidang 'reasoning'.`,
 });
 
 const validateLegalTranslationFlow = ai.defineFlow(
@@ -53,7 +55,7 @@ const validateLegalTranslationFlow = ai.defineFlow(
     outputSchema: ValidateLegalTranslationOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output}_ = await prompt(input);
     return output!;
   }
 );

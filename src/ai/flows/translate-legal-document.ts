@@ -31,12 +31,18 @@ const translateLegalDocumentPrompt = ai.definePrompt({
   name: 'translateLegalDocumentPrompt',
   input: {schema: TranslateLegalDocumentInputSchema},
   output: {schema: TranslateLegalDocumentOutputSchema},
-  prompt: `You are a legal expert proficient in both Indonesian and Korean law.
-Translate the following legal document from {{sourceLanguage}} to {{targetLanguage}}.
-Ensure the translation is accurate, contextually relevant, and maintains the original legal intent.
+  prompt: `Anda adalah seorang ahli hukum yang sangat mahir dalam hukum Indonesia dan Korea.
+Tugas Anda adalah menerjemahkan dokumen hukum berikut dari {{{sourceLanguage}}} ke {{{targetLanguage}}}.
 
-Original Document:
-{{documentText}}`,
+PENTING:
+1.  **Akurasi Kontekstual**: Jangan hanya menerjemahkan secara harfiah. Pastikan setiap istilah hukum diterjemahkan ke padanan yang paling tepat dalam yurisdiksi {{{targetLanguage}}}.
+2.  **Mempertahankan Maksud Hukum**: Maksud dan konsekuensi hukum dari setiap klausul harus tetap sama setelah diterjemahkan.
+3.  **Format Profesional**: Hasil terjemahan harus diformat sebagai dokumen hukum yang bersih dan profesional dalam format Markdown.
+
+Dokumen Asli ({{{sourceLanguage}}}):
+{{{documentText}}}
+
+Terjemahkan dokumen di atas dengan presisi hukum tertinggi.`,
 });
 
 const translateLegalDocumentFlow = ai.defineFlow(
