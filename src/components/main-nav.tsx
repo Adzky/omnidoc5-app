@@ -6,8 +6,6 @@ import {
   FileText,
   Languages,
   BrainCircuit,
-  FileClock,
-  Fingerprint,
   Settings,
   LayoutDashboard,
   FolderKanban,
@@ -26,11 +24,9 @@ import { Button } from '@/components/ui/button';
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/draft', icon: FileText, label: 'Draft Generation' },
-  { href: '/translate', icon: Languages, label: 'Translation' },
+  { href: '/translate', icon: Languages, label: 'Translate & Validate' },
   { href: '/reasoning', icon: BrainCircuit, label: 'Reasoning Assistant' },
   { href: '/documents', icon: FolderKanban, label: 'Documents' },
-  { href: '/authentication', icon: Fingerprint, label: 'Authentication' },
-  { href: '/audit-trail', icon: FileClock, label: 'Audit Trail' },
 ];
 
 export function MainNav() {
