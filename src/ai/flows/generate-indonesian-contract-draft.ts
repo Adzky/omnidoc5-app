@@ -49,13 +49,20 @@ const prompt = ai.definePrompt({
   },
   prompt: `Anda adalah seorang ahli dalam penyusunan kontrak hukum di Indonesia.
 
-  Buatlah sebuah draf kontrak dalam Bahasa Indonesia berdasarkan templat dan data formulir berikut.
+Buatlah sebuah draf kontrak dalam Bahasa Indonesia berdasarkan templat dan data formulir berikut.
 
-  Pastikan hasilnya diformat dengan benar sebagai dokumen hukum, menggunakan markdown untuk judul, subjudul, dan daftar untuk memastikan struktur yang jelas dan profesional.
+Pastikan hasilnya diformat dengan benar sebagai dokumen hukum dengan struktur yang jelas dan profesional. Gunakan format Markdown.
 
-  Nama Templat: {{{templateName}}}
-  Data Formulir: {{{formData}}}
-  `,
+Struktur yang diinginkan:
+1.  **Judul Kontrak** (dicetak tebal dan di tengah).
+2.  **Identitas Para Pihak** (Pihak Pertama, Pihak Kedua, dst.) dengan detail yang relevan.
+3.  **Latar Belakang/Premis** (jika ada).
+4.  **Isi Perjanjian** yang diatur dalam **Pasal-Pasal** (misal: Pasal 1, Pasal 2, ...). Setiap pasal harus memiliki judul yang jelas.
+5.  **Penutup**.
+
+Nama Templat: {{{templateName}}}
+Data Formulir: {{{formData}}}
+`,
 });
 
 const generateIndonesianContractDraftFlow = ai.defineFlow(
