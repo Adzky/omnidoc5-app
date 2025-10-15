@@ -4,12 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   FileText,
-  Languages,
   BrainCircuit,
   Settings,
   LayoutDashboard,
-  FolderKanban,
   ShieldCheck,
+  BookUser,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -27,7 +26,7 @@ const navItems = [
   { href: '/draft', icon: FileText, label: 'Draft Generation' },
   { href: '/authentication', icon: ShieldCheck, label: 'Authentication' },
   { href: '/reasoning', icon: BrainCircuit, label: 'Reasoning Assistant' },
-  { href: '/documents', icon: FolderKanban, label: 'Documents' },
+  { href: '/templates', icon: BookUser, label: 'Documents' },
 ];
 
 export function MainNav() {
