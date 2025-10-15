@@ -28,6 +28,7 @@ import { generateKoreanContractDraft } from '@/ai/flows/generate-korean-contract
 import { translateLegalDocument } from '@/ai/flows/translate-legal-document';
 import { Loader2, Languages, FileDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { MarkdownRenderer } from '@/components/markdown-renderer';
 
 const formSchema = z.object({
   templateName: z.string().min(1, 'Template is required.'),
@@ -49,7 +50,7 @@ export function KoreanDraftForm() {
   const [isTranslationLoading, setIsTranslationLoading] = useState(false);
   const [draft, setDraft] = useState('');
   const [translatedDraft, setTranslatedDraft] = useState('');
-  const draftContentRef = useRef<HTMLPreElement>(null);
+  const draftContentRef = useRef<HTMLDivElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -123,8 +124,8 @@ export function KoreanDraftForm() {
       const imgHeight = canvas.height;
       const ratio = imgWidth / imgHeight;
       
-      const contentWidth = pdfWidth - 20; // with margin
-      const contentHeight = contentWidth / ratio;
+      let contentWidth = pdfWidth - 20; // with margin
+      let contentHeight = contentWidth / ratio;
       
       let heightLeft = contentHeight;
       let position = 10; // top margin
@@ -133,7 +134,7 @@ export function KoreanDraftForm() {
       heightLeft -= (pdfHeight - 20);
 
       while (heightLeft > 0) {
-        position = heightLeft - contentHeight + 10; // reset position
+        position = - (contentHeight - heightLeft - 10);
         pdf.addPage();
         pdf.addImage(imgData, 'PNG', 10, position, contentWidth, contentHeight);
         heightLeft -= (pdfHeight - 20);
@@ -228,7 +229,9 @@ export function KoreanDraftForm() {
             </div>
           </CardHeader>
           <CardContent>
-            <pre ref={draftContentRef} className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{draft}</pre>
+            <div ref={draftContentRef} className="p-4 bg-background rounded-md">
+              <MarkdownRenderer content={draft} />
+            </div>
           </CardContent>
         </Card>
       )}
@@ -239,7 +242,9 @@ export function KoreanDraftForm() {
             <CardDescription>This is the translation of the above Korean draft.</CardDescription>
           </CardHeader>
           <CardContent>
-            <pre className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{translatedDraft}</pre>
+            <div className="p-4 bg-background rounded-md">
+              <MarkdownRenderer content={translatedDraft} />
+            </div>
           </CardContent>
         </Card>
       )}

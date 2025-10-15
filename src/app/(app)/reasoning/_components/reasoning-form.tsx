@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { getLegalDecisionMakingSupport, type GetLegalDecisionMakingSupportOutput } from '@/ai/flows/get-legal-decision-making-support';
 import { Loader2, Sparkles } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { MarkdownRenderer } from '@/components/markdown-renderer';
 
 const formSchema = z.object({
   legalQuestion: z.string().min(1, 'Legal question is required.'),
@@ -110,11 +111,15 @@ export function ReasoningForm() {
           <CardContent className="space-y-4">
             <div>
               <h3 className="font-semibold mb-2">Reasoning</h3>
-              <pre className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{result.reasoning}</pre>
+              <div className="p-4 bg-background rounded-md">
+                <MarkdownRenderer content={result.reasoning} />
+              </div>
             </div>
             <div>
               <h3 className="font-semibold mb-2">Conclusion</h3>
-              <pre className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{result.conclusion}</pre>
+              <div className="p-4 bg-background rounded-md">
+                <MarkdownRenderer content={result.conclusion} />
+              </div>
             </div>
           </CardContent>
         </Card>

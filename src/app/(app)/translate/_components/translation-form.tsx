@@ -19,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { translateLegalDocument } from '@/ai/flows/translate-legal-document';
 import { Loader2, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { MarkdownRenderer } from '@/components/markdown-renderer';
 
 const formSchema = z.object({
   documentText: z.string().min(1, 'Document text is required.'),
@@ -136,7 +137,9 @@ export function TranslationForm() {
             <CardDescription>Review the AI-translated text below.</CardDescription>
           </CardHeader>
           <CardContent>
-             <pre className="whitespace-pre-wrap font-body text-sm p-4 bg-background rounded-md">{translatedText}</pre>
+             <div className="p-4 bg-background rounded-md">
+                <MarkdownRenderer content={translatedText} />
+              </div>
           </CardContent>
         </Card>
       )}
