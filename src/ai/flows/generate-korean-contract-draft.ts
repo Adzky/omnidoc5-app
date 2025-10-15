@@ -29,7 +29,7 @@ const prompt = ai.definePrompt({
   name: 'generateKoreanContractDraftPrompt',
   input: {schema: GenerateKoreanContractDraftInputSchema},
   output: {schema: GenerateKoreanContractDraftOutputSchema},
-  prompt: `You are an expert in Korean legal contracts. Generate a contract draft in Korean based on the following information:\n\nTemplate Name: {{{templateName}}}\nContract Details: {{{contractDetails}}}\n\nPlease provide the contract draft in a well-structured and legally sound manner. Ensure that the contract adheres to standard Korean legal practices and is suitable for use in South Korea.`,
+  prompt: `You are an expert in Korean legal contracts. Generate a contract draft in Korean based on the following information:\n\nTemplate Name: {{{templateName}}}\nContract Details: {{{contractDetails}}}\n\nPlease provide the contract draft in a well-structured and legally sound manner. Ensure that the contract adheres to standard Korean legal practices and is suitable for use in South Korea. The output should be a professional legal document, so please use markdown for headings, subheadings, and lists to ensure it is well-structured.`,
 });
 
 const generateKoreanContractDraftFlow = ai.defineFlow(

@@ -47,12 +47,14 @@ const prompt = ai.definePrompt({
   output: {
     schema: GenerateIndonesianContractDraftOutputSchema,
   },
-  prompt: `You are an expert Indonesian legal contract drafter.
+  prompt: `Anda adalah seorang ahli dalam penyusunan kontrak hukum di Indonesia.
 
-  Generate a contract draft in Indonesian based on the following template and form data.
+  Buatlah sebuah draf kontrak dalam Bahasa Indonesia berdasarkan templat dan data formulir berikut.
 
-  Template Name: {{{templateName}}}
-  Form Data: {{{formData}}}
+  Pastikan hasilnya diformat dengan benar sebagai dokumen hukum, menggunakan markdown untuk judul, subjudul, dan daftar untuk memastikan struktur yang jelas dan profesional.
+
+  Nama Templat: {{{templateName}}}
+  Data Formulir: {{{formData}}}
   `,
 });
 
