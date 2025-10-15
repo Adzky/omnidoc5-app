@@ -14,13 +14,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,20 +24,8 @@ import { toast } from '@/hooks/use-toast';
 import { MarkdownRenderer } from '@/components/markdown-renderer';
 
 const formSchema = z.object({
-  templateName: z.string().min(1, 'Template is required.'),
-  formData: z.string().min(1, 'Form data is required.'),
+  contractDetails: z.string().min(1, 'Contract details are required.'),
 });
-
-// Mock templates
-const templates = [
-  'Nota Kesepahaman (Memorandum of Understanding)',
-  'Perjanjian Joint Venture',
-  'Perjanjian Kerja Sama Pemerintah dengan Badan Usaha (KPBU)',
-  'Perjanjian Distribusi Internasional',
-  'Perjanjian Lisensi Teknologi',
-  'Non-Disclosure Agreement',
-  'Service Agreement',
-];
 
 export function IndonesianDraftForm() {
   const [isDraftLoading, setIsDraftLoading] = useState(false);
@@ -56,8 +37,7 @@ export function IndonesianDraftForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      templateName: '',
-      formData: '{\n  "pihakPertama": {\n    "nama": "PT Inovasi Digital (Dummy)",\n    "alamat": "Jl. Jenderal Sudirman Kav. 52-53, Jakarta Selatan",\n    "jabatan": "Direktur Utama"\n  },\n  "pihakKedua": {\n    "nama": "Hanseo Tech (Dummy)",\n    "alamat": "123 Teheran-ro, Gangnam-gu, Seoul, Korea Selatan",\n    "jabatan": "CEO"\n  },\n  "tanggalEfektif": "2024-07-25",\n  "lingkupKerjaSama": "Pengembangan dan pemasaran bersama produk software AI untuk pasar Asia Tenggara."\n}',
+      contractDetails: 'Buatkan draf Perjanjian Kerahasiaan (NDA) antara PT Inovasi Digital dan Hanseo Tech. PT Inovasi Digital akan membagikan informasi rahasia mengenai teknologi AI baru mereka. Perjanjian ini berlaku selama 5 tahun dan diatur oleh hukum Indonesia.',
     },
   });
 
@@ -160,38 +140,14 @@ export function IndonesianDraftForm() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
-            name="templateName"
+            name="contractDetails"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Contract Template</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a template" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {templates.map((template) => (
-                      <SelectItem key={template} value={template}>
-                        {template}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="formData"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Form Data (JSON)</FormLabel>
+                <FormLabel>Contract Script</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder='e.g., { "pihakPertama": "...", "pihakKedua": "..." }'
-                    className="min-h-[150px] font-code"
+                    placeholder="Describe the contract you want to create. For example: 'Buatkan perjanjian kerjasama antara PT Abadi dan CV Jaya untuk proyek pembangunan gedung...'"
+                    className="min-h-[150px]"
                     {...field}
                   />
                 </FormControl>

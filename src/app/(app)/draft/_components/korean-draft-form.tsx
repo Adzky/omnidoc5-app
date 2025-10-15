@@ -14,36 +14,18 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { generateKoreanContractDraft } from '@/ai/flows/generate-korean-contract-draft';
+import { generateKoreanContractDraft } from '@/ai/flows/generate-korean-draft';
 import { translateLegalDocument } from '@/ai/flows/translate-legal-document';
 import { Loader2, Languages, FileDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { MarkdownRenderer } from '@/components/markdown-renderer';
 
 const formSchema = z.object({
-  templateName: z.string().min(1, 'Template is required.'),
   contractDetails: z.string().min(1, 'Contract details are required.'),
 });
-
-const templates = [
-  '양해각서 (Memorandum of Understanding)',
-  '합작 투자 계약서 (Joint Venture Agreement)',
-  '국제 물품 공급 계약서 (International Goods Supply Agreement)',
-  '기술 이전 계약서 (Technology Transfer Agreement)',
-  '컨소시엄 계약서 (Consortium Agreement)',
-  '소프트웨어 라이선스 계약 (Software Licensing Agreement)',
-  '파트너십 계약 (Partnership Agreement)',
-];
 
 export function KoreanDraftForm() {
   const [isDraftLoading, setIsDraftLoading] = useState(false);
@@ -55,8 +37,7 @@ export function KoreanDraftForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      templateName: '',
-      contractDetails: '갑 ( "Hanseo Tech" )과 을 ( "PT Inovasi Digital" )은 대한민국 서울에 본사를 둔 합작 투자 회사 설립에 관한 계약을 체결합니다. 본 계약의 목적은 동남아시아 시장을 위한 AI 기반 소프트웨어 솔루션을 공동으로 개발하고 상용화하는 것입니다.',
+      contractDetails: '한서테크와 PT Inovasi Digital 간의 비밀유지계약서(NDA) 초안을 작성해주세요. 한서테크는 새로운 AI 기술에 대한 비밀 정보를 공유할 예정입니다. 이 계약은 5년간 유효하며 인도네시아 법률의 적용을 받습니다.',
     },
   });
 
@@ -159,37 +140,13 @@ export function KoreanDraftForm() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
-            name="templateName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Contract Template</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a template" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {templates.map((template) => (
-                      <SelectItem key={template} value={template}>
-                        {template}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
             name="contractDetails"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Contract Details</FormLabel>
+                <FormLabel>Contract Script</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Provide specific details to include in the contract..."
+                    placeholder="생성하려는 계약에 대해 설명해주세요. 예: '주식회사 ABC와 김철수 간의 건물 건설 프로젝트에 대한 파트너십 계약을 작성해주세요...'"
                     className="min-h-[150px]"
                     {...field}
                   />
