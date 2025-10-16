@@ -1,3 +1,5 @@
+
+import { Footer } from '@/components/footer';
 import { Navbar } from '@/components/navbar';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -7,6 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-background">
         {children}
       </main>
+      <Footer />
     </div>
   );
 }
