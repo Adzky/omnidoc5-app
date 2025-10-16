@@ -18,12 +18,8 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 const navItems = [
   { href: '/dashboard', label: 'Beranda' },
+  { href: '/layanan', label: 'Layanan' },
 ];
-
-const services = [
-    { href: '/authentication', label: 'Validation', icon: ShieldCheck },
-    { href: '/draft', label: 'Generation', icon: FileText },
-]
 
 export function Navbar() {
   const pathname = usePathname();
@@ -36,33 +32,13 @@ export function Navbar() {
           href={item.href}
           className={cn(
             'transition-colors hover:text-foreground',
-            pathname === item.href ? 'text-foreground' : 'text-muted-foreground',
+            pathname.startsWith(item.href) ? 'text-foreground' : 'text-muted-foreground',
              isMobile ? "py-2 text-lg" : "text-sm font-medium"
           )}
         >
           {item.label}
         </Link>
       ))}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className={cn(
-            'transition-colors hover:text-foreground hover:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0',
-            pathname.startsWith('/draft') || pathname.startsWith('/authentication') ? 'text-foreground' : 'text-muted-foreground',
-            isMobile ? "py-2 text-lg justify-start p-0" : "text-sm font-medium p-0"
-          )}>
-            Layanan
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56">
-          <DropdownMenuLabel>AI Services</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {services.map((service) => (
-             <DropdownMenuItem key={service.href} asChild>
-                <Link href={service.href}><service.icon className="mr-2 h-4 w-4" />{service.label}</Link>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
     </>
   );
 
