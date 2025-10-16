@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { validateLegalTranslation, type ValidateLegalTranslationOutput } from '@/ai/flows/validate-legal-translation';
 import { Separator } from '@/components/ui/separator';
 import { MarkdownRenderer } from '@/components/markdown-renderer';
+import { DiffViewer } from './_components/diff-viewer';
 
 import * as pdfjs from 'pdfjs-dist';
 import mammoth from 'mammoth';
@@ -87,6 +88,8 @@ export default function AuthenticationPage() {
   const [validationResult, setValidationResult] = useState<ValidateLegalTranslationOutput | null>(null);
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [testFile, setTestFile] = useState<File | null>(null);
+  const [sourceText, setSourceText] = useState('');
+  const [translatedText, setTranslatedText] = useState('');
   const { toast } = useToast();
 
   const readFileAsText = async (file: File): Promise<string> => {
@@ -130,15 +133,18 @@ export default function AuthenticationPage() {
     setValidationResult(null);
     
     try {
-        const [sourceText, translatedText] = await Promise.all([
+        const [readSourceText, readTranslatedText] = await Promise.all([
             readFileAsText(sourceFile),
             readFileAsText(testFile)
         ]);
 
+        setSourceText(readSourceText);
+        setTranslatedText(readTranslatedText);
+
         // The AI flow is smart enough to do a comparison even if languages are the same.
         const result = await validateLegalTranslation({
-            sourceText,
-            translatedText,
+            sourceText: readSourceText,
+            translatedText: readTranslatedText,
             sourceLanguage: 'Indonesian', // These are required by the flow but the core logic is language-agnostic comparison
             translatedLanguage: 'Indonesian'
         });
@@ -159,16 +165,14 @@ export default function AuthenticationPage() {
 
   return (
     <div className="flex-1 space-y-4">
-      <div className="flex items-center justify-between space-y-2">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Document Validation</h1>
+      <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Document Authentication</h1>
           <p className="text-muted-foreground">
             Validasi integritas dokumen dengan membandingkan file asli dengan versi uji.
           </p>
-        </div>
       </div>
-      <div className="grid lg:grid-cols-2 gap-6">
-        <Card>
+
+      <Card>
           <CardHeader>
             <CardTitle>Bandingkan Dokumen</CardTitle>
             <CardDescription>
@@ -176,7 +180,7 @@ export default function AuthenticationPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
                  <FileUploadArea 
                     title="Dokumen Asli"
                     file={sourceFile}
@@ -197,7 +201,21 @@ export default function AuthenticationPage() {
           </CardContent>
         </Card>
         
-        {validationResult ? (
+        {isValidating && (
+             <Card className="bg-secondary/50 flex flex-col items-center justify-center text-center p-6 min-h-[300px]">
+                <Loader2 className="w-12 h-12 text-primary animate-spin" />
+                <CardHeader className='p-2 pb-0'>
+                    <CardTitle>Menganalisis Dokumen...</CardTitle>
+                </CardHeader>
+                <CardContent className='p-2 pt-1'>
+                    <p className="text-sm text-muted-foreground">
+                        AI sedang membandingkan dokumen Anda. Mohon tunggu sebentar.
+                    </p>
+                </CardContent>
+            </Card>
+        )}
+
+        {validationResult && (
            <Card className={validationResult.isValid ? 'border-green-500' : 'border-destructive'}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -209,23 +227,30 @@ export default function AuthenticationPage() {
                 Dokumen {validationResult.isValid ? 'Asli' : 'Berpotensi Diubah'}
               </CardTitle>
               <CardDescription>
-                Dokumen telah dianalisis integritasnya terhadap file asli.
+                AI telah menganalisis integritas dokumen terhadap file asli. Berikut hasilnya.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
                 <div>
                     <h3 className="font-semibold flex items-center gap-2 mb-2">
                         <ZoomIn className='w-5 h-5 text-muted-foreground' />
-                        Analisis AI
+                        Ringkasan Analisis AI
                     </h3>
                     <div className="text-sm text-muted-foreground p-4 bg-background rounded-md border">
                         <MarkdownRenderer content={validationResult.reasoning} />
                     </div>
                 </div>
+                <Separator />
+                <div>
+                     <h3 className="font-semibold mb-2">Perbandingan Berdampingan</h3>
+                     <DiffViewer sourceText={sourceText} translatedText={translatedText} />
+                </div>
             </CardContent>
           </Card>
-        ) : (
-             <Card className="bg-secondary/50 flex flex-col items-center justify-center text-center p-6">
+        )}
+
+        {!isValidating && !validationResult && (
+             <Card className="bg-secondary/50 flex flex-col items-center justify-center text-center p-6 min-h-[300px]">
                 <div className="rounded-full bg-primary/10 p-3">
                   <BadgeHelp className="w-8 h-8 text-primary" />
                 </div>
@@ -234,12 +259,11 @@ export default function AuthenticationPage() {
                 </CardHeader>
                 <CardContent className='p-2 pt-1'>
                     <p className="text-sm text-muted-foreground">
-                        Hasil validasi Anda akan muncul di sini setelah Anda mengunggah dan membandingkan dokumen.
+                        Hasil perbandingan dokumen Anda akan muncul di sini.
                     </p>
                 </CardContent>
             </Card>
         )}
-      </div>
     </div>
   );
 }
