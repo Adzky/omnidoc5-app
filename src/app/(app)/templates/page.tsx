@@ -1,3 +1,4 @@
+
 import {
   Table,
   TableBody,
@@ -44,7 +45,7 @@ export default function DocumentsPage() {
           <h2 className="text-3xl font-bold tracking-tight">Documents</h2>
           <p className="text-muted-foreground">
             Manage your saved documents and contract templates.
-          p>
+          </p>
         </div>
         <div className="flex items-center space-x-2">
           <Button>
