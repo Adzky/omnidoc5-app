@@ -1,4 +1,5 @@
 
+
 import {
   Card,
   CardContent,
@@ -23,6 +24,12 @@ const featureCards = [
     description: 'Validate document integrity.',
     href: '/authentication',
     icon: <ShieldCheck className="w-6 h-6 text-muted-foreground" />,
+  },
+  {
+    title: 'Reasoning',
+    description: 'AI-powered legal analysis.',
+    href: '/reasoning',
+    icon: <BrainCircuit className="w-6 h-6 text-muted-foreground" />,
   },
 ];
 

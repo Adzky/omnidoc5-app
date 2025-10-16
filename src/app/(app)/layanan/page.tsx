@@ -21,12 +21,6 @@ const serviceCards = [
     href: '/authentication',
     icon: <ShieldCheck className="w-8 h-8 text-primary" />,
   },
-  {
-    title: 'Reasoning',
-    description: 'Dapatkan analisis hukum yang didukung AI untuk mendukung pengambilan keputusan Anda.',
-    href: '/reasoning',
-    icon: <BrainCircuit className="w-8 h-8 text-primary" />,
-  }
 ];
 
 export default function ServicesPage() {
