@@ -45,7 +45,7 @@ Tugas Anda adalah untuk menentukan apakah teks terjemahan mempertahankan konsist
 Teks Asli ({{{sourceLanguage}}}): {{{sourceText}}}
 Teks Terjemahan ({{{translatedLanguage}}}): {{{translatedText}}}
 
-Berikan nilai boolean untuk 'isValid'. Jika ada perbedaan, atur 'isValid' menjadi false dan jelaskan alasannya secara rinci di bidang 'reasoning'.`,
+Berikan nilai boolean untuk 'isValid'. Jika ada perbedaan, atur 'isValid' menjadi false dan jelaskan alasannya secara rinci di bidang 'reasoning' menggunakan format Markdown (misalnya, poin-poin bernomor) untuk keterbacaan.`,
 });
 
 const validateLegalTranslationFlow = ai.defineFlow(

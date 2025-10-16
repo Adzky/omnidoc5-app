@@ -10,6 +10,7 @@ import { Loader2, CheckCircle, XCircle, ZoomIn, UploadCloud, File as FileIcon, B
 import { useToast } from '@/hooks/use-toast';
 import { validateLegalTranslation, type ValidateLegalTranslationOutput } from '@/ai/flows/validate-legal-translation';
 import { Separator } from '@/components/ui/separator';
+import { MarkdownRenderer } from '@/components/markdown-renderer';
 
 import * as pdfjs from 'pdfjs-dist';
 import mammoth from 'mammoth';
@@ -217,9 +218,9 @@ export default function AuthenticationPage() {
                         <ZoomIn className='w-5 h-5 text-muted-foreground' />
                         AI Analysis
                     </h3>
-                    <p className="text-sm text-muted-foreground p-4 bg-background rounded-md border">
-                        {validationResult.reasoning}
-                    </p>
+                    <div className="text-sm text-muted-foreground p-4 bg-background rounded-md border">
+                        <MarkdownRenderer content={validationResult.reasoning} />
+                    </div>
                 </div>
             </CardContent>
           </Card>
