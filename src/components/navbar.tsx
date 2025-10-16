@@ -95,12 +95,13 @@ export function Navbar() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Profile</DropdownMenuLabel>
+                <DropdownMenuLabel>Akun Saya</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
-                <DropdownMenuItem>Support</DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href="/login">Login</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href="/register">Daftar</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Logout</DropdownMenuItem>
+                <DropdownMenuItem asChild disabled><Link href="/settings">Pengaturan</Link></DropdownMenuItem>
+                <DropdownMenuItem disabled>Logout</DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>
         </div>
