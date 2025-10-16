@@ -40,11 +40,11 @@ icon: <BrainCircuit className="w-6 h-6 text-muted-foreground" />,
 export default function DashboardPage() {
   return (
     <>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Selamat Datang Kembali,</h1>
-          <p className="text-muted-foreground">Berikut adalah ringkasan ruang kerja legal Anda.</p>
-        </div>
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">Selamat Datang di omniDoc5</h1>
+        <p className="text-muted-foreground">
+          omniDoc5 adalah solusi legal-tech berbasis AI yang dirancang untuk merevolusi cara para profesional hukum di Indonesia dan Korea Selatan mengelola dokumen. Kami menyediakan serangkaian alat canggih untuk pembuatan, validasi, dan analisis dokumen hukum.
+        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
