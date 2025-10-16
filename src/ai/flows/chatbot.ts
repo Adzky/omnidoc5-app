@@ -45,7 +45,6 @@ The application has the following features:
 - Layanan > Generation (/draft): Allows users to generate legal contract drafts for Indonesia and Korea.
 - Layanan > Validation (/authentication): Allows users to compare two documents to check for modifications.
 - Reasoning (/reasoning): An AI assistant to analyze legal questions.
-- Documents (/templates): A place to manage saved documents and templates.
 - Audit Trail (/audit-trail): A log of all user activities.
 - Settings (/settings): To manage user profile and preferences.
 

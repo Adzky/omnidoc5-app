@@ -24,12 +24,6 @@ const featureCards = [
     href: '/authentication',
     icon: <ShieldCheck className="w-6 h-6 text-muted-foreground" />,
   },
-  {
-    title: 'Documents',
-    description: 'Manage your contract drafts & templates.',
-    href: '/templates',
-    icon: <FolderKanban className="w-6 h-6 text-muted-foreground" />,
-  },
 ];
 
 export default function DashboardPage() {
