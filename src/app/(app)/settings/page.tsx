@@ -40,11 +40,11 @@ export default function SettingsPage() {
             <CardContent className="pt-6 space-y-4">
               <div className="space-y-1">
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" defaultValue="Legal Eagle" />
+                <Input id="name" defaultValue="omniDoc5 User" />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" defaultValue="legal.eagle@example.com" />
+                <Input id="email" defaultValue="user@omnidoc5.com" />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="language">Language</Label>
