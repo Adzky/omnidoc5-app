@@ -7,32 +7,32 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowUpRight, FileText, Languages, BrainCircuit, FolderKanban } from 'lucide-react';
+import { ArrowUpRight, FileText, Languages, BrainCircuit, FolderKanban, ShieldCheck } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const featureCards = [
   {
-    title: 'Draft Generation',
+    title: 'Generation',
     description: 'Generate contracts for Indonesia & Korea.',
     href: '/draft',
     icon: <FileText className="w-6 h-6 text-muted-foreground" />,
   },
   {
-    title: 'Translation',
-    description: 'Translate & validate legal documents.',
-    href: '/translate',
-    icon: <Languages className="w-6 h-6 text-muted-foreground" />,
+    title: 'Validation',
+    description: 'Validate document integrity.',
+    href: '/authentication',
+    icon: <ShieldCheck className="w-6 h-6 text-muted-foreground" />,
   },
   {
     title: 'Reasoning Assistant',
     description: 'Get AI-powered legal analysis.',
     href: '/reasoning',
-    icon: <BrainCircuit className="w-6 h-6 text-muted-foreground" />,
+icon: <BrainCircuit className="w-6 h-6 text-muted-foreground" />,
   },
   {
     title: 'Documents',
     description: 'Manage your contract drafts & templates.',
-    href: '/documents',
+    href: '/templates',
     icon: <FolderKanban className="w-6 h-6 text-muted-foreground" />,
   },
 ];
@@ -42,8 +42,8 @@ export default function DashboardPage() {
     <>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Welcome back,</h1>
-          <p className="text-muted-foreground">Here's a summary of your legal workspace.</p>
+          <h1 className="text-3xl font-bold tracking-tight">Selamat Datang Kembali,</h1>
+          <p className="text-muted-foreground">Berikut adalah ringkasan ruang kerja legal Anda.</p>
         </div>
       </div>
 
@@ -57,7 +57,7 @@ export default function DashboardPage() {
             <CardContent>
               <div className="text-lg font-bold">{feature.description}</div>
                <Link href={feature.href} className="text-xs text-muted-foreground mt-1 flex items-center gap-1 hover:text-primary transition-colors">
-                Go to {feature.title} <ArrowUpRight className="h-4 w-4"/>
+                Pergi ke {feature.title} <ArrowUpRight className="h-4 w-4"/>
               </Link>
             </CardContent>
           </Card>
@@ -67,9 +67,9 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle>Aktivitas Terkini</CardTitle>
             <CardDescription>
-              You have generated 5 documents this month.
+              Anda telah membuat 5 dokumen bulan ini.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -78,13 +78,13 @@ export default function DashboardPage() {
         </Card>
         <Card className="col-span-4 lg:col-span-3">
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Start a new task with a single click.</CardDescription>
+            <CardTitle>Aksi Cepat</CardTitle>
+            <CardDescription>Mulai tugas baru dengan satu klik.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-2">
-            <Button asChild><Link href="/draft">New Indonesian Draft</Link></Button>
-            <Button asChild variant="secondary"><Link href="/draft">New Korean Draft</Link></Button>
-            <Button asChild variant="secondary"><Link href="/translate">Translate Document</Link></Button>
+            <Button asChild><Link href="/draft">Draf Baru (Indonesia)</Link></Button>
+            <Button asChild variant="secondary"><Link href="/draft">Draf Baru (Korea)</Link></Button>
+            <Button asChild variant="secondary"><Link href="/authentication">Validasi Dokumen</Link></Button>
           </CardContent>
         </Card>
       </div>
@@ -94,11 +94,11 @@ export default function DashboardPage() {
 
 function RecentActivities() {
   const activities = [
-    { user: "Olivia Martin", action: "generated a new draft", doc: "NDA-2024-07-15.docx", time: "5 minutes ago" },
-    { user: "Jackson Lee", action: "validated a translation", doc: "ServiceAgreement_ID-KR.docx", time: "30 minutes ago" },
-    { user: "Isabella Nguyen", action: "updated a template", doc: "Employment Contract", time: "1 hour ago" },
-    { user: "William Kim", action: "used Reasoning Assistant", doc: "Case #1234 analysis", time: "2 hours ago" },
-    { user: "Sofia Davis", action: "generated a new draft", doc: "Lease_Agreement_KR.docx", time: "4 hours ago" },
+    { user: "Olivia Martin", action: "membuat draf baru", doc: "NDA-2024-07-15.docx", time: "5 menit lalu" },
+    { user: "Jackson Lee", action: "memvalidasi terjemahan", doc: "ServiceAgreement_ID-KR.docx", time: "30 menit lalu" },
+    { user: "Isabella Nguyen", action: "memperbarui template", doc: "Employment Contract", time: "1 jam lalu" },
+    { user: "William Kim", action: "menggunakan Reasoning Assistant", doc: "Case #1234 analysis", time: "2 jam lalu" },
+    { user: "Sofia Davis", action: "membuat draf baru", doc: "Lease_Agreement_KR.docx", time: "4 jam lalu" },
   ];
 
   return (

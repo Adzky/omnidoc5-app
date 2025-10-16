@@ -76,7 +76,7 @@ const FileUploadArea = ({
             <div className="flex flex-col items-center gap-2 text-muted-foreground">
                 <UploadCloud className="w-8 h-8" />
                 <span className="font-semibold">{title}</span>
-                <p className="text-xs">Drag & drop or click to upload</p>
+                <p className="text-xs">Drag & drop atau klik untuk mengunggah</p>
             </div>
         </div>
     )
@@ -119,8 +119,8 @@ export default function AuthenticationPage() {
   async function handleValidate() {
     if (!sourceFile || !testFile) {
         toast({
-            title: 'Files required',
-            description: 'Please upload both the original and the document to be tested.',
+            title: 'File dibutuhkan',
+            description: 'Silakan unggah dokumen asli dan dokumen yang akan diuji.',
             variant: 'destructive',
         });
         return;
@@ -148,8 +148,8 @@ export default function AuthenticationPage() {
     } catch (error) {
       console.error(error);
       toast({
-        title: 'Error during validation',
-        description: 'An unexpected error occurred while reading files or validating. Please try again.',
+        title: 'Error saat validasi',
+        description: 'Terjadi kesalahan tak terduga saat membaca file atau validasi. Silakan coba lagi.',
         variant: 'destructive',
       });
     } finally {
@@ -161,30 +161,30 @@ export default function AuthenticationPage() {
     <div className="flex-1 space-y-4">
       <div className="flex items-center justify-between space-y-2">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Document Authentication</h2>
+          <h1 className="text-3xl font-bold tracking-tight">Document Validation</h1>
           <p className="text-muted-foreground">
-            Validate document integrity by comparing an original file against a test version.
+            Validasi integritas dokumen dengan membandingkan file asli dengan versi uji.
           </p>
         </div>
       </div>
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Compare Documents</CardTitle>
+            <CardTitle>Bandingkan Dokumen</CardTitle>
             <CardDescription>
-              Upload the original file and the file to be tested to check for discrepancies.
+              Unggah file asli dan file yang akan diuji untuk memeriksa perbedaan.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-4">
                  <FileUploadArea 
-                    title="Original Document"
+                    title="Dokumen Asli"
                     file={sourceFile}
                     onFileSelect={setSourceFile}
                     onClear={() => setSourceFile(null)}
                 />
                  <FileUploadArea 
-                    title="Document to be Tested"
+                    title="Dokumen untuk Diuji"
                     file={testFile}
                     onFileSelect={setTestFile}
                     onClear={() => setTestFile(null)}
@@ -192,7 +192,7 @@ export default function AuthenticationPage() {
             </div>
             <Button className="w-full" onClick={handleValidate} disabled={isValidating || !sourceFile || !testFile}>
               {isValidating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isValidating ? 'Validating...' : 'Validate'}
+              {isValidating ? 'Memvalidasi...' : 'Validasi'}
             </Button>
           </CardContent>
         </Card>
@@ -206,17 +206,17 @@ export default function AuthenticationPage() {
                 ) : (
                   <XCircle className="w-6 h-6 text-destructive" />
                 )}
-                Document is {validationResult.isValid ? 'Authentic' : 'Potentially Altered'}
+                Dokumen {validationResult.isValid ? 'Asli' : 'Berpotensi Diubah'}
               </CardTitle>
               <CardDescription>
-                The document has been analyzed for integrity against the original file.
+                Dokumen telah dianalisis integritasnya terhadap file asli.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div>
                     <h3 className="font-semibold flex items-center gap-2 mb-2">
                         <ZoomIn className='w-5 h-5 text-muted-foreground' />
-                        AI Analysis
+                        Analisis AI
                     </h3>
                     <div className="text-sm text-muted-foreground p-4 bg-background rounded-md border">
                         <MarkdownRenderer content={validationResult.reasoning} />
@@ -230,11 +230,11 @@ export default function AuthenticationPage() {
                   <BadgeHelp className="w-8 h-8 text-primary" />
                 </div>
                 <CardHeader className='p-2 pb-0'>
-                    <CardTitle>Awaiting Validation</CardTitle>
+                    <CardTitle>Menunggu Validasi</CardTitle>
                 </CardHeader>
                 <CardContent className='p-2 pt-1'>
                     <p className="text-sm text-muted-foreground">
-                        Your validation results will appear here after you upload and compare the documents.
+                        Hasil validasi Anda akan muncul di sini setelah Anda mengunggah dan membandingkan dokumen.
                     </p>
                 </CardContent>
             </Card>
