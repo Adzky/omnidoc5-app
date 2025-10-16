@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import Link from 'next/link';
-import { ArrowUpRight, FileText, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, FileText, ShieldCheck, BrainCircuit } from 'lucide-react';
 
 const serviceCards = [
   {
@@ -21,6 +21,12 @@ const serviceCards = [
     href: '/authentication',
     icon: <ShieldCheck className="w-8 h-8 text-primary" />,
   },
+  {
+    title: 'Reasoning',
+    description: 'Dapatkan analisis hukum yang didukung AI untuk mendukung pengambilan keputusan Anda.',
+    href: '/reasoning',
+    icon: <BrainCircuit className="w-8 h-8 text-primary" />,
+  }
 ];
 
 export default function ServicesPage() {
@@ -33,7 +39,7 @@ export default function ServicesPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {serviceCards.map((service) => (
           <Link href={service.href} key={service.title} className="block hover:no-underline">
             <Card className="hover:shadow-lg hover:border-primary/50 transition-all h-full">

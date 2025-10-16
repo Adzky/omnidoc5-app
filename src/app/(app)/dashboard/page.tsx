@@ -25,12 +25,6 @@ const featureCards = [
     icon: <ShieldCheck className="w-6 h-6 text-muted-foreground" />,
   },
   {
-    title: 'Reasoning Assistant',
-    description: 'Get AI-powered legal analysis.',
-    href: '/reasoning',
-icon: <BrainCircuit className="w-6 h-6 text-muted-foreground" />,
-  },
-  {
     title: 'Documents',
     description: 'Manage your contract drafts & templates.',
     href: '/templates',
@@ -48,7 +42,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {featureCards.map((feature) => (
           <Card key={feature.title} className="hover:shadow-md transition-shadow">
              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
