@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'LegalEase',
+  title: 'omniDoc5',
   description: 'AI-Powered Legal Solutions for Indonesia and Korea',
 };
 

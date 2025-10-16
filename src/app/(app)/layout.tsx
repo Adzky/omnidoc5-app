@@ -22,7 +22,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex h-14 items-center border-b border-primary-foreground/10 px-4 lg:h-[60px] lg:px-6">
             <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-primary-foreground">
               <Gavel className="h-6 w-6" />
-              <span className="font-headline text-lg">LegalEase</span>
+              <span className="font-headline text-lg">omniDoc5</span>
             </Link>
           </div>
           <div className="flex-1 overflow-y-auto">
@@ -43,7 +43,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="flex h-14 items-center border-b border-primary-foreground/10 px-4 lg:h-[60px] lg:px-6">
                 <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-primary-foreground">
                   <Gavel className="h-6 w-6" />
-                  <span className="font-headline text-lg">LegalEase</span>
+                  <span className="font-headline text-lg">omniDoc5</span>
                 </Link>
               </div>
               <MainNav />
@@ -65,8 +65,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
-                  <AvatarImage src="https://picsum.photos/seed/legalease-user/40/40" data-ai-hint="professional headshot" />
-                  <AvatarFallback>LA</AvatarFallback>
+                  <AvatarImage src="https://picsum.photos/seed/omnidoc5-user/40/40" data-ai-hint="professional headshot" />
+                  <AvatarFallback>OD</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
